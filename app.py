@@ -19,6 +19,8 @@ def process(event, *, evaluate=decide, update=None):
     if not isinstance(body,str) or not isinstance(title,str): raise InvalidEvent("title and body must be strings")
     clean=re.sub(r"<[^>]*>"," ",body)
     text=title+"\n"+html.unescape(clean)
+    if not text.strip():
+        return {"skipped":"empty_public_article"}
     result=evaluate(text,POLICY,os.environ["TYPESAFE_API_KEY"])
     groups=json.loads(os.environ.get("ZAMMAD_GROUP_IDS","{}"))
     group=groups.get(result["outcome"])
